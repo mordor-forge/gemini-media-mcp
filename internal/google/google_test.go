@@ -27,6 +27,7 @@ func TestClassify(t *testing.T) {
 		{"safety 400", genai.APIError{Code: 400, Message: "The prompt was blocked due to safety"}, apperr.Safety, false},
 		{"invalid", genai.APIError{Code: 400, Message: "durationSeconds must be 8"}, apperr.Invalid, false},
 		{"server", genai.APIError{Code: 503, Message: "overloaded"}, apperr.Unavailable, true},
+		{"overloaded", genai.APIError{Code: 529, Message: "overloaded"}, apperr.Unavailable, true},
 		{"pointer", &genai.APIError{Code: 429}, apperr.Quota, true},
 		{"wrapped", fmt.Errorf("outer: %w", genai.APIError{Code: 403}), apperr.Permission, false},
 		{"deadline", context.DeadlineExceeded, apperr.Timeout, true},

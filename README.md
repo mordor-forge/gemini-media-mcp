@@ -161,7 +161,7 @@ Settings are layered: built-in defaults < config file < environment < flags. The
 | `GEMINI_MEDIA_INLINE_PREVIEWS` / `GEMINI_MEDIA_PREVIEW_MAX_PIXELS` | `inlinePreviews` / `previewMaxPixels` | `true` / `768` | Attach a downscaled preview to image results, and its longest side |
 | `GEMINI_MEDIA_REQUEST_TIMEOUT_SECONDS` | `requestTimeoutSeconds` | `600` | Timeout of each Google API request |
 | `GEMINI_MEDIA_MAX_VIDEO_WAIT_SECONDS` | `maxVideoWaitSeconds` | `600` | Upper limit for `waitSeconds` on video tools |
-| `GEMINI_MEDIA_RETRY_ATTEMPTS` | `retry.attempts` | `4` | Attempts for rate-limited (429) and unavailable (503) responses |
+| `GEMINI_MEDIA_RETRY_ATTEMPTS` | `retry.attempts` | `4` | Attempts for rate-limited (429), unavailable (503) and overloaded (529) responses |
 | `GEMINI_MEDIA_LOG_LEVEL` | `logLevel` | `info` | `debug`, `info`, `warn` or `error` (logs go to stderr) |
 | `GEMINI_MEDIA_TRANSPORT` | `transport` | `stdio` | `stdio` or `http` |
 | `GEMINI_MEDIA_HTTP_ADDR` / `GEMINI_MEDIA_HTTP_TOKEN` | `http.addr` / `http.authToken` | `127.0.0.1:8765` / – | HTTP listen address and bearer token |
