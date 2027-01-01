@@ -13,6 +13,7 @@ import (
 
 	"google.golang.org/genai"
 
+	"github.com/mordor-forge/gemini-media-mcp/internal/apperr"
 	"github.com/mordor-forge/gemini-media-mcp/internal/config"
 )
 
@@ -28,7 +29,7 @@ func TestPoolAgainstFakeGeminiAPI(t *testing.T) {
 			_, _ = io.WriteString(w, `{"error":{"code":429,"message":"slow down","status":"RESOURCE_EXHAUSTED"}}`)
 			return
 		}
-		if !strings.HasSuffix(r.URL.Path, "/models/gemini-3.8-flash-tts:generateContent") {
+		if r.URL.Path != "/v1beta/models/gemini-3.8-flash-tts:generateContent" {
 			t.Errorf("unexpected path %s", r.URL.Path)
 		}
 		if r.Header.Get("x-goog-api-key") != "test-key" {
@@ -86,5 +87,34 @@ func TestPoolAgainstFakeGeminiAPI(t *testing.T) {
 	}
 	if r.Usage.OutputByModality["audio"] != 50 || r.ModelRetiresAt == nil || r.ModelStage != "STABLE" {
 		t.Fatalf("parsed = %+v", r)
+	}
+}
+
+// Veo is Vertex-only in the genai SDK: on the Gemini API the pool refuses
+// generateVideos with an actionable error and sends nothing.
+func TestGenerateVideosIsVertexOnly(t *testing.T) {
+	var calls atomic.Int32
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		calls.Add(1)
+		w.WriteHeader(http.StatusInternalServerError)
+	}))
+	defer srv.Close()
+	t.Setenv("GOOGLE_GEMINI_BASE_URL", srv.URL)
+
+	auth := &config.Auth{Backend: config.BackendGeminiAPI, Mode: config.AuthAPIKey, APIKey: "test-key"}
+	pool, err := NewPool(context.Background(), auth, Options{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, err = pool.GenerateVideos(context.Background(), "", "veo-9.0-generate-preview", &genai.GenerateVideosSource{Prompt: "x"}, nil)
+	e, ok := apperr.As(err)
+	if !ok || e.Kind != apperr.NotFound || !strings.Contains(e.Message, "Vertex AI") || !strings.Contains(e.Hint, "omni") {
+		t.Fatalf("want an actionable not_found error, got %v", err)
+	}
+	if calls.Load() != 0 {
+		t.Fatal("no request may reach the API")
+	}
+	if c := Classify(err, "starting video generation", "veo-9.0-generate-preview", "gemini-api"); c != err {
+		t.Fatalf("Classify must keep the classified error: %v", c)
 	}
 }
