@@ -76,7 +76,7 @@ Prices change; never hardcode them in the plan. Only the estimates from the tool
 ## Running the video jobs
 
 - Start all approved shots with `gemini-media:generate_video` (each returns a `jobId` immediately), then loop over the jobs calling `gemini-media:get_video` with `waitSeconds: 45` until each is `completed`, `failed` or `filtered`. Veo usually takes 1-3 minutes per job, Omni 1-5.
-- Draft first: animate with `omni` at 360p (or `lite` 720p on Vertex AI) to check motion and timing, then re-run only the approved shots at final quality. Veo (`lite`, `fast`, `standard`) leaves the Gemini API on 2026-10-22 and stays on Vertex AI.
+- Draft first: animate with `omni` at 360p (or `lite` 720p on Vertex AI) to check motion and timing, then re-run only the approved shots at final quality. Veo (`lite`, `fast`, `standard`) left the Gemini API on 2026-10-22 and runs on Vertex AI only.
 - Handle one failure at a time: fix the prompt of a filtered or failed shot and restart only that shot. Never resubmit a job that is still `working`.
 - `gemini-media:get_usage` lists running jobs if you lose track of a `jobId`.
 

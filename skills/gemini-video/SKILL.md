@@ -2,7 +2,7 @@
 name: gemini-video
 description: Generates and edits short video clips with native audio using Google Veo and Gemini Omni Flash through the gemini-media MCP server - text-to-video, animating a still image, first-to-last-frame transitions, keeping a character or product consistent from reference images, changing an existing clip with an instruction, and extending clips into longer shots. Handles the asynchronous job flow, resolution and duration rules, and cost approval for this expensive medium. Use when the user wants a video, clip, animation, b-roll, cinematic shot or product spin, wants to bring a picture to life, or wants to add, remove or restyle something in a short clip. Not for trimming or cutting footage, screen recordings, slideshows, or audio-only work.
 license: Apache-2.0
-compatibility: Requires the gemini-media MCP server (https://github.com/mordor-forge/gemini-media-mcp) with a Gemini API key or a Vertex AI project. Veo needs a Vertex AI project (Gemini Enterprise Agent Platform) from 2026-10-22, and Vertex AI express mode cannot run it; Omni runs on the Gemini API only.
+compatibility: Requires the gemini-media MCP server (https://github.com/mordor-forge/gemini-media-mcp) with a Gemini API key or a Vertex AI project. Veo needs a Vertex AI project (Gemini Enterprise Agent Platform) since it left the Gemini API on 2026-10-22, and Vertex AI express mode cannot run it; Omni runs on the Gemini API only.
 metadata:
   author: mordor-forge
   version: "1.1.0"
@@ -44,7 +44,7 @@ Image inputs (`image`, `lastFrame`, `referenceImages`) accept a file path, a `ge
 | `fast` | Best value for Veo production clips | 720p/1080p/4k; up to 3 reference images; extension |
 | `standard` | Veo hero shots and final renders | Same features as `fast`, several times the price |
 
-Veo (`lite`, `fast`, `standard`) leaves the Gemini API on 2026-10-22: until then it works there with a deprecation warning, and after it the server uses `omni` instead and says so in `warnings`. Veo 3.1 stays on Vertex AI (Gemini Enterprise Agent Platform). If the user needs Veo on the Gemini API after that date, tell them to switch the server to Vertex AI.
+Veo (`lite`, `fast`, `standard`) left the Gemini API on 2026-10-22: there the server uses `omni` instead and says so in `warnings`. Veo 3.1 is still on Vertex AI (Gemini Enterprise Agent Platform). If the user needs Veo, tell them to switch the server to Vertex AI.
 
 Prices change: call `gemini-media:list_models` (`mediaType: "video"`) and `gemini-media:estimate_cost`; never quote prices from memory.
 
@@ -138,7 +138,7 @@ Tool errors read `[kind] message` then `Hint: ...`. Follow the hint; in short:
 | `safety` or state `filtered` | Rephrase: remove real people, brands, copyrighted characters, violence; for image-to-video, check the input image. Do not resend unchanged. |
 | `quota`, `unavailable` | The server already retried with backoff. Wait briefly, retry once, then report. |
 | `timeout` | While waiting, the job keeps running server-side: call `gemini-media:get_video` again rather than starting a new job. If starting a job timed out, Google may still have accepted it, so a retry can double-charge: retry once at most. |
-| `not_found` | Unknown or expired `jobId`, retired model, missing input file, `omni` on Vertex AI (Gemini API only), or extending a Veo clip after Veo left the Gemini API. Regenerate, check the path, or switch model. |
+| `not_found` | Unknown or expired `jobId`, retired model, missing input file, `omni` on Vertex AI (Gemini API only), Veo on the Gemini API (Vertex AI only), or extending a Veo clip made on the Gemini API before Veo left it. Regenerate, check the path, or switch model. |
 | `auth`, `permission` | Stop. Ask the user to run `gemini-media-mcp doctor` (Vertex AI express mode cannot generate video). |
 | `budget`, `confirmation` | See Cost and approvals. |
 
