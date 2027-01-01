@@ -15,6 +15,7 @@ import (
 
 	"google.golang.org/genai"
 
+	"github.com/mordor-forge/gemini-media-mcp/internal/apperr"
 	"github.com/mordor-forge/gemini-media-mcp/internal/config"
 	"github.com/mordor-forge/gemini-media-mcp/internal/version"
 )
@@ -96,6 +97,10 @@ func (p *Pool) clientConfig(location string) *genai.ClientConfig {
 	case config.AuthAPIKey:
 		cc.Backend = genai.BackendGeminiAPI
 		cc.APIKey = p.auth.APIKey
+		// genai >= 1.78 defaults the Gemini API to v1, which lacks the
+		// Interactions API (Omni), the TTS models and the preview models.
+		// Pin v1beta so those keep working.
+		cc.HTTPOptions.APIVersion = "v1beta"
 	case config.AuthVertexExpress:
 		cc.Backend = genai.BackendVertexAI
 		cc.APIKey = p.auth.APIKey
@@ -137,6 +142,16 @@ func (p *Pool) GenerateContent(ctx context.Context, location, model string, cont
 
 // GenerateVideos implements API.
 func (p *Pool) GenerateVideos(ctx context.Context, location, model string, src *genai.GenerateVideosSource, cfg *genai.GenerateVideosConfig) (*genai.GenerateVideosOperation, error) {
+	if p.auth.Backend == config.BackendGeminiAPI {
+		// The genai SDK (>= 1.78) refuses generateVideos on the Gemini API.
+		// The catalog already sends Veo requests there to Omni; this catches
+		// catalog overrides and Veo IDs the catalog does not know yet.
+		return nil, &apperr.Error{
+			Kind:    apperr.NotFound,
+			Message: fmt.Sprintf("%s is a Veo model, and Veo is only available on Vertex AI (Gemini Enterprise Agent Platform), not on the Gemini API", model),
+			Hint:    "Use model omni on the Gemini API, or switch the server to the vertex backend (GOOGLE_CLOUD_PROJECT with Application Default Credentials) to use Veo.",
+		}
+	}
 	c, err := p.client(ctx, location)
 	if err != nil {
 		return nil, err
