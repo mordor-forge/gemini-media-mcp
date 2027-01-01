@@ -122,7 +122,7 @@ Use an alias or a full model ID. Run `gemini-media-mcp models` for the built-in 
 | Speech | `tts` (Gemini 3.8 Flash TTS), `tts-lite`, `tts-2.5`, `tts-pro` |
 | Music | `clip` (30 s), `full` (Lyria 3.5 songs) |
 
-**Veo on the Gemini API.** Google is shutting down the Veo 3.1 previews (and the `gemini-omni-flash-preview` model) on the Gemini API on 2026-10-22. Until then `lite`, `fast` and `standard` still work there with a deprecation warning; after it the server uses `omni` instead and says so. Veo 3.1 stays available on Vertex AI, now called Gemini Enterprise Agent Platform (`veo-3.1-*-generate-001`): to keep using it, run the server against a Google Cloud project: `GOOGLE_CLOUD_PROJECT` plus `gcloud auth application-default login`, and `GEMINI_MEDIA_BACKEND=vertex` if an API key is also set (see [Configuration](#configuration)).
+**Veo on the Gemini API.** Google shut down the Veo 3.1 previews (and the `gemini-omni-flash-preview` model) on the Gemini API on 2026-10-22, and the Google GenAI SDK no longer sends Veo requests to the Gemini API. There, `lite`, `fast` and `standard` now run on `omni` instead, and the server says so in its warnings. Veo 3.1 is still available on Vertex AI, now called Gemini Enterprise Agent Platform (`veo-3.1-*-generate-001`): to use it, run the server against a Google Cloud project: `GOOGLE_CLOUD_PROJECT` plus `gcloud auth application-default login`, and `GEMINI_MEDIA_BACKEND=vertex` if an API key is also set (see [Configuration](#configuration)).
 
 **Updating or adding a model without waiting for a release.** Create a YAML file and point `GEMINI_MEDIA_CATALOG` at it. The server merges it with the built-in catalog by `id` and reloads it automatically:
 

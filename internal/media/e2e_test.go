@@ -6,7 +6,7 @@
 //	GEMINI_MEDIA_E2E=1 GEMINI_API_KEY=... go test -tags=e2e ./internal/media/ -run E2E -v -timeout 30m
 //
 // Set GEMINI_MEDIA_E2E_VIDEO=1 to include a Veo clip (Vertex AI only after
-// Veo leaves the Gemini API on 2026-10-22), GEMINI_MEDIA_E2E_OMNI=1 to
+// Veo left the Gemini API on 2026-10-22), GEMINI_MEDIA_E2E_OMNI=1 to
 // include a Gemini Omni clip and an edit of it (about $0.30),
 // GEMINI_MEDIA_E2E_UPSCALE=1 to include a small tiled upscale (about $0.20), and
 // GEMINI_MEDIA_E2E_OUTPUT_DIR=<dir> to keep the generated files for review

@@ -7,7 +7,7 @@
 #
 # Prices are USD list prices (paid tier, standard/on-demand) and are used for
 # estimates only. Authoritative spend lives in AI Studio / Cloud Billing.
-version: "2026-10-09"
+version: "2027-01-01"
 sources:
   - https://ai.google.dev/gemini-api/docs/models
   - https://ai.google.dev/gemini-api/docs/models/gemini-nano-banana-2.1
@@ -236,7 +236,7 @@ models:
       - 720p bills 5,792 video tokens per second ($0.10/s); 360p is about a third of that. The 1080p and 4K rates are third-party estimates (both are upscaled from 720p); costs are reconciled from the usage the API reports.
       - Vertex AI offers it as gemini-omni-1.1-flash-preview (global, Preview); this server calls it on the Gemini API only.
       - Editing or extending uploaded videos is unavailable in the EEA, Switzerland, the UK and some US states; input videos must be 10 seconds or shorter.
-      - Google's migration target for the Veo 3.1 previews, which leave the Gemini API on 2026-10-22.
+      - Google's migration target for the Veo 3.1 previews, which left the Gemini API on 2026-10-22.
 
   - id: gemini-omni-flash-preview
     title: Gemini Omni Flash (preview)
@@ -245,7 +245,7 @@ models:
     status: deprecated
     shutdown: "2026-10-22"
     replacement: gemini-omni-1.1-flash
-    summary: Preview of Gemini Omni, replaced by the GA gemini-omni-1.1-flash. Shuts down on the Gemini API on 2026-10-22.
+    summary: Preview of Gemini Omni, replaced by the GA gemini-omni-1.1-flash. Shut down on the Gemini API on 2026-10-22.
     backends: [gemini-api]
     capabilities:
       aspectRatios: ["16:9", "9:16"]
@@ -277,7 +277,7 @@ models:
     released: "2026-04-02"
     backendShutdown: {gemini-api: "2026-10-22"}
     fallback: gemini-omni-1.1-flash
-    summary: Default video model on Vertex AI (Gemini Enterprise Agent Platform). Cheapest Veo for drafts and social clips; 720p/1080p, native audio. No 4K, reference images or extension. Leaves the Gemini API on 2026-10-22.
+    summary: Default video model on Vertex AI (Gemini Enterprise Agent Platform). Cheapest Veo for drafts and social clips; 720p/1080p, native audio. No 4K, reference images or extension. Left the Gemini API on 2026-10-22; Vertex AI only.
     backends: [gemini-api, vertex]
     vertexLocations: [us-central1]
     capabilities: &veoLite
@@ -306,7 +306,7 @@ models:
       perSecondNoAudio: {720p: 0.03, 1080p: 0.05}
     notes:
       - seed and generateAudio are only accepted on Vertex AI.
-      - Google deprecated the Veo 3.1 previews on the Gemini API, effective 2026-10-22 (AI Studio notice, 2026-10-08). The -001 models stay on Gemini Enterprise Agent Platform (formerly Vertex AI), the vertex backend. On the Gemini API the server warns until then and uses gemini-omni-1.1-flash after.
+      - Google deprecated the Veo 3.1 previews on the Gemini API, effective 2026-10-22 (AI Studio notice, 2026-10-08). The -001 models stay on Gemini Enterprise Agent Platform (formerly Vertex AI), the vertex backend. On the Gemini API the server uses gemini-omni-1.1-flash instead.
 
   - id: veo-3.1-fast-generate-preview
     vertexId: veo-3.1-fast-generate-001
@@ -318,7 +318,7 @@ models:
     released: "2025-10-15"
     backendShutdown: {gemini-api: "2026-10-22"}
     fallback: gemini-omni-1.1-flash
-    summary: Best-value Veo for production clips; up to 4K, reference images ("ingredients"), first/last frame and extension. Leaves the Gemini API on 2026-10-22; stays on Vertex AI (Gemini Enterprise Agent Platform).
+    summary: Best-value Veo for production clips; up to 4K, reference images ("ingredients"), first/last frame and extension. Left the Gemini API on 2026-10-22; Vertex AI (Gemini Enterprise Agent Platform) only.
     backends: [gemini-api, vertex]
     vertexLocations: [us-central1]
     capabilities: &veoFull
@@ -357,7 +357,7 @@ models:
     notes:
       - Extension adds 7s per step (up to 148s total), 720p only, and needs a Veo video generated in the last 2 days.
       - seed and generateAudio are only accepted on Vertex AI.
-      - Google deprecated the Veo 3.1 previews on the Gemini API, effective 2026-10-22 (AI Studio notice, 2026-10-08). The -001 models stay on Gemini Enterprise Agent Platform (formerly Vertex AI), the vertex backend. On the Gemini API the server warns until then and uses gemini-omni-1.1-flash after.
+      - Google deprecated the Veo 3.1 previews on the Gemini API, effective 2026-10-22 (AI Studio notice, 2026-10-08). The -001 models stay on Gemini Enterprise Agent Platform (formerly Vertex AI), the vertex backend. On the Gemini API the server uses gemini-omni-1.1-flash instead.
 
   - id: veo-3.1-generate-preview
     vertexId: veo-3.1-generate-001
@@ -369,7 +369,7 @@ models:
     released: "2025-10-15"
     backendShutdown: {gemini-api: "2026-10-22"}
     fallback: gemini-omni-1.1-flash
-    summary: Highest-quality Veo for hero shots and final renders; same features as Fast at about 3-4x the price. Leaves the Gemini API on 2026-10-22; stays on Vertex AI (Gemini Enterprise Agent Platform).
+    summary: Highest-quality Veo for hero shots and final renders; same features as Fast at about 3-4x the price. Left the Gemini API on 2026-10-22; Vertex AI (Gemini Enterprise Agent Platform) only.
     backends: [gemini-api, vertex]
     vertexLocations: [us-central1]
     capabilities: *veoFull
@@ -379,7 +379,7 @@ models:
       perSecond: {720p: 0.40, 1080p: 0.40, 4k: 0.60}
       perSecondNoAudio: {720p: 0.20, 1080p: 0.20, 4k: 0.40}
     notes:
-      - Google deprecated the Veo 3.1 previews on the Gemini API, effective 2026-10-22 (AI Studio notice, 2026-10-08). The -001 models stay on Gemini Enterprise Agent Platform (formerly Vertex AI), the vertex backend. On the Gemini API the server warns until then and uses gemini-omni-1.1-flash after.
+      - Google deprecated the Veo 3.1 previews on the Gemini API, effective 2026-10-22 (AI Studio notice, 2026-10-08). The -001 models stay on Gemini Enterprise Agent Platform (formerly Vertex AI), the vertex backend. On the Gemini API the server uses gemini-omni-1.1-flash instead.
 
   - id: veo-3.0-generate-001
     family: veo
