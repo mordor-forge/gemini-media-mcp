@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"math"
+	"slices"
 	"strings"
 	"time"
 
@@ -62,8 +63,8 @@ type InteractionResult struct {
 // timeout replaces the client's request timeout for this call.
 //
 // Generation is billed and not idempotent, so the SDK's default retries
-// (408, 409, 5xx and connection errors) are disabled; only 429 and 503,
-// which mean the request was not processed, are retried here.
+// (408, 409, 5xx and connection errors) are disabled; only retryStatusCodes
+// (429, 503, 529), which mean the request was not processed, are retried here.
 func (p *Pool) CreateInteraction(ctx context.Context, req *InteractionRequest, timeout time.Duration) (*InteractionResult, error) {
 	if p.auth.Backend == config.BackendVertex {
 		return nil, fmt.Errorf("the Interactions API is not supported on Vertex AI by this server yet")
@@ -88,7 +89,7 @@ func (p *Pool) CreateInteraction(ctx context.Context, req *InteractionRequest, t
 		}
 		err = interactionError(err)
 		var apiErr genai.APIError
-		if attempt >= attempts || !errors.As(err, &apiErr) || (apiErr.Code != 429 && apiErr.Code != 503) {
+		if attempt >= attempts || !errors.As(err, &apiErr) || !slices.Contains(retryStatusCodes, int32(apiErr.Code)) {
 			return nil, err
 		}
 		delay := time.Duration(p.opts.Retry.InitialDelaySeconds * math.Pow(2, float64(attempt-1)) * float64(time.Second))

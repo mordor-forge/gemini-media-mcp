@@ -125,7 +125,7 @@ func TestCreateInteractionAgainstFakeAPI(t *testing.T) {
 }
 
 // TestCreateInteractionRetriesOnlyUnprocessedRequests: generation is billed,
-// so a 500 must not be retried, while a 429 is.
+// so a 500 must not be retried, while 429, 503 and 529 (overloaded) are.
 func TestCreateInteractionRetriesOnlyUnprocessedRequests(t *testing.T) {
 	for _, tc := range []struct {
 		code      int
@@ -133,6 +133,8 @@ func TestCreateInteractionRetriesOnlyUnprocessedRequests(t *testing.T) {
 		wantKind  apperr.Kind
 	}{
 		{429, 3, apperr.Quota},
+		{503, 3, apperr.Unavailable},
+		{529, 3, apperr.Unavailable},
 		{500, 1, apperr.Unavailable},
 		{400, 1, apperr.Invalid},
 	} {

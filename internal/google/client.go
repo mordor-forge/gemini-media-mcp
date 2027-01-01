@@ -91,6 +91,13 @@ func (p *Pool) client(ctx context.Context, location string) (*genai.Client, erro
 	return c, nil
 }
 
+// retryStatusCodes are the HTTP codes retried with backoff: only codes that
+// mean the request was not processed (429 rate limited, 503 unavailable,
+// 529 overloaded). Generation calls are billed and not idempotent: after a
+// 500/504/408 the request may still complete server-side, so a retry could
+// double-charge.
+var retryStatusCodes = []int32{429, 503, 529}
+
 func (p *Pool) clientConfig(location string) *genai.ClientConfig {
 	cc := &genai.ClientConfig{HTTPClient: p.opts.HTTPClient}
 	switch p.auth.Mode {
@@ -119,13 +126,10 @@ func (p *Pool) clientConfig(location string) *genai.ClientConfig {
 		initial := p.opts.Retry.InitialDelaySeconds
 		maxDelay := p.opts.Retry.MaxDelaySeconds
 		cc.HTTPOptions.RetryOptions = &genai.HTTPRetryOptions{
-			Attempts:     &attempts,
-			InitialDelay: &initial,
-			MaxDelay:     &maxDelay,
-			// Only codes meaning "not processed" are retried. Generation calls
-			// are billed and not idempotent: after a 500/504/408 the request
-			// may still complete server-side, so a retry could double-charge.
-			HTTPStatusCodes: []int32{429, 503},
+			Attempts:        &attempts,
+			InitialDelay:    &initial,
+			MaxDelay:        &maxDelay,
+			HTTPStatusCodes: retryStatusCodes,
 		}
 	}
 	return cc
